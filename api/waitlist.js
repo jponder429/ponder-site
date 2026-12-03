@@ -28,16 +28,17 @@ async function sendConfirmation(email, name, opts) {
   if (!key) return; // email not configured yet
   const first = String(name || '').trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,';
+  const BLURB = 'It’s a free course in AI risk mitigation. You’ll learn to check whether an AI tool does what it claims, document your due diligence, and limit your liability when AI goes wrong.';
+  const OPENS = 'We’ll email you when it opens. Waitlist members get founding-cohort pricing on paid credentials.';
   const text = [
     hi, '',
-    ...(guide ? ['As promised, here is your free copy of ' + GUIDE_TITLE + ':', guideUrl, ''] : []),
-    'You are on the waitlist for Ponder AI Fundamentals. Thank you.', '',
-    'Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.', '',
-    'We will email you the day the full course opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.', '',
-    'Until then, you can try the Unit 1 preview any time: https://www.thisisponder.com/demo/', '',
-    'Questions? Reply to this email and it comes straight to me.', '',
+    ...(guide ? ['Here’s your free copy of ' + GUIDE_TITLE + ':', guideUrl, '', 'You’re also on the Ponder AI Fundamentals waitlist.', ''] : ['You’re on the Ponder AI Fundamentals waitlist.', '']),
+    BLURB, '',
+    OPENS, '',
+    'Try Unit 1 now: https://www.thisisponder.com/demo/', '',
+    'Questions? Just reply.', '',
     'Jeanette Ponder', 'Founder, The Present Company', '',
-    'You are receiving this because you joined the Ponder waitlist. To unsubscribe, reply with the word unsubscribe and you will be removed.',
+    'You’re getting this because you joined the Ponder waitlist. Reply “unsubscribe” to opt out.',
     ADDRESS
   ].filter((l) => l !== undefined).join('\n');
   // Email styled to The Present Company design system: navy, cream and gold, Ponder wordmark with the gold sun.
@@ -58,20 +59,19 @@ async function sendConfirmation(email, name, opts) {
     + '<p style="margin:0 0 14px;font-family:' + MONO + ';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7F6120">' + (guide ? 'Free guide &middot; Waitlist' : 'AI Fundamentals &middot; Waitlist') + '</p>'
     + '<p style="margin:0 0 16px">' + esc(hi) + '</p>'
     + (guide
-      ? '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">As promised, here is your free copy of <em style="font-style:italic">' + GUIDE_TITLE + '</em>.</p>'
+      ? '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">Here’s your free copy of <em style="font-style:italic">' + GUIDE_TITLE + '</em>.</p>'
         + '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="background:#0C1D38"><a href="' + guideUrl + '" style="display:inline-block;padding:14px 28px;font-family:' + SANS + ';font-size:16px;font-weight:600;color:#F8F5EF;text-decoration:none">Download the guide &rarr;</a></td></tr></table>'
-        + '<p style="margin:0 0 16px">You are also on the waitlist for Ponder AI Fundamentals. Thank you.</p>'
-      : '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">You are on the waitlist for Ponder AI Fundamentals.</p>')
-    + '<p style="margin:0 0 16px">Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.</p>'
-    + '<p style="margin:0 0 16px">We will email you the day the full course opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.</p>'
-    + '<p style="margin:0 0 0">Until then, you can try the Unit 1 preview any time:</p>'
+        + '<p style="margin:0 0 16px">You’re also on the Ponder AI Fundamentals waitlist.</p>'
+      : '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">You’re on the Ponder AI Fundamentals waitlist.</p>')
+    + '<p style="margin:0 0 16px">' + BLURB + '</p>'
+    + '<p style="margin:0 0 0">' + OPENS + '</p>'
     + '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#0C1D38"><a href="https://www.thisisponder.com/demo/" style="display:inline-block;padding:14px 28px;font-family:' + SANS + ';font-size:16px;font-weight:600;color:#F8F5EF;text-decoration:none">Try Unit 1 &rarr;</a></td></tr></table>'
-    + '<p style="margin:0 0 16px">Questions? Reply to this email and it comes straight to me.</p>'
+    + '<p style="margin:0 0 16px">Questions? Just reply.</p>'
     + '<p style="margin:0 0 28px">Jeanette Ponder<br><span style="color:#4B5873">Founder, The Present Company</span></p>'
     + '</td></tr>'
     + '<tr><td style="padding:18px 32px 24px;border-top:2px solid #C9A657;background:#F8F5EF;font-size:12px;line-height:1.6;color:#4B5873">'
     + '<span style="font-family:' + MONO + ';letter-spacing:2px;text-transform:uppercase;color:#7F6120">When diligence is due.</span><br>'
-    + 'You are receiving this because you joined the Ponder waitlist. To unsubscribe, reply with the word <strong>unsubscribe</strong> and you will be removed.' + (ADDRESS ? '<br>' + esc(ADDRESS) : '') + '</td></tr>'
+    + 'You’re getting this because you joined the Ponder waitlist. Reply <strong>unsubscribe</strong> to opt out.' + (ADDRESS ? '<br>' + esc(ADDRESS) : '') + '</td></tr>'
     + '</table></td></tr></table></body></html>';
   try {
     const r = await fetch('https://api.resend.com/emails', {
