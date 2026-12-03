@@ -33,7 +33,7 @@ async function sendConfirmation(email, name, opts) {
     ...(guide ? ['As promised, here is your free copy of ' + GUIDE_TITLE + ':', guideUrl, ''] : []),
     'You are on the waitlist for Ponder AI Fundamentals. Thank you.', '',
     'Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.', '',
-    'The full course opens all at once, with all five units and the final exam. We will email you the day it opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.', '',
+    'We will email you the day the full course opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.', '',
     'Until then, you can try the Unit 1 preview any time: https://www.thisisponder.com/demo/', '',
     'Questions? Reply to this email and it comes straight to me.', '',
     'Jeanette Ponder', 'Founder, The Present Company', '',
@@ -63,7 +63,7 @@ async function sendConfirmation(email, name, opts) {
         + '<p style="margin:0 0 16px">You are also on the waitlist for Ponder AI Fundamentals. Thank you.</p>'
       : '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">You are on the waitlist for Ponder AI Fundamentals.</p>')
     + '<p style="margin:0 0 16px">Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.</p>'
-    + '<p style="margin:0 0 16px">The full course opens all at once, with all five units and the final exam. We will email you the day it opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.</p>'
+    + '<p style="margin:0 0 16px">We will email you the day the full course opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.</p>'
     + '<p style="margin:0 0 0">Until then, you can try the Unit 1 preview any time:</p>'
     + '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#0C1D38"><a href="https://www.thisisponder.com/demo/" style="display:inline-block;padding:14px 28px;font-family:' + SANS + ';font-size:16px;font-weight:600;color:#F8F5EF;text-decoration:none">Try Unit 1 &rarr;</a></td></tr></table>'
     + '<p style="margin:0 0 16px">Questions? Reply to this email and it comes straight to me.</p>'
