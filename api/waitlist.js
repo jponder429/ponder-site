@@ -10,15 +10,27 @@ const REPLY_TO = process.env.EMAIL_REPLY_TO || 'jponder@thepresentco.com';
 const FROM = 'Ponder <hello@thepresentco.com>';
 const ADDRESS = process.env.MAILING_ADDRESS || 'The Present Company, 4610 N Clark St. #1280, Chicago, IL 60640';
 
+// Law-guide signups (thisisponder.com/law, src tags that start with "law") get the free guide in their confirmation email.
+const GUIDE_TITLE = 'Five Questions for Lawyers Using AI';
+const GUIDE_PATH = '/law/five-questions-for-lawyers-using-ai.pdf';
+function siteBase() {
+  // Preview deployments link to their own copy of the guide so a test signup can be checked end to end.
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production' && process.env.VERCEL_URL) return 'https://' + process.env.VERCEL_URL;
+  return 'https://www.thisisponder.com';
+}
+
 function esc(t) { return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-async function sendConfirmation(email, name) {
+async function sendConfirmation(email, name, opts) {
+  const guide = Boolean(opts && opts.guide);
+  const guideUrl = siteBase() + GUIDE_PATH;
   const key = process.env.RESEND_API_KEY;
   if (!key) return; // email not configured yet
   const first = String(name || '').trim().split(/\s+/)[0];
   const hi = first ? 'Hi ' + first + ',' : 'Hi,';
   const text = [
     hi, '',
+    ...(guide ? ['As promised, here is your free copy of ' + GUIDE_TITLE + ':', guideUrl, ''] : []),
     'You are on the waitlist for Ponder AI Fundamentals. Thank you.', '',
     'Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.', '',
     'The full course opens all at once, with all five units and the final exam. We will email you the day it opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.', '',
@@ -43,9 +55,13 @@ async function sendConfirmation(email, name) {
     + '<span style="font-family:\'Schibsted Grotesk\',Arial,Helvetica,sans-serif;font-weight:700;font-size:30px;letter-spacing:-1.5px;color:#F8F5EF">Ponder</span>'
     + '<img src="https://www.thisisponder.com/assets/email-sun.png" width="13" height="13" alt="" style="display:inline-block;vertical-align:baseline;margin-left:2px;border:0"></td></tr>'
     + '<tr><td style="padding:32px 32px 8px;font-size:16px;line-height:1.6">'
-    + '<p style="margin:0 0 14px;font-family:' + MONO + ';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7F6120">AI Fundamentals &middot; Waitlist</p>'
+    + '<p style="margin:0 0 14px;font-family:' + MONO + ';font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7F6120">' + (guide ? 'Free guide &middot; Waitlist' : 'AI Fundamentals &middot; Waitlist') + '</p>'
     + '<p style="margin:0 0 16px">' + esc(hi) + '</p>'
-    + '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">You are on the waitlist for Ponder AI Fundamentals.</p>'
+    + (guide
+      ? '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">As promised, here is your free copy of <em style="font-style:italic">' + GUIDE_TITLE + '</em>.</p>'
+        + '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="background:#0C1D38"><a href="' + guideUrl + '" style="display:inline-block;padding:14px 28px;font-family:' + SANS + ';font-size:16px;font-weight:600;color:#F8F5EF;text-decoration:none">Download the guide &rarr;</a></td></tr></table>'
+        + '<p style="margin:0 0 16px">You are also on the waitlist for Ponder AI Fundamentals. Thank you.</p>'
+      : '<p style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;letter-spacing:-0.5px">You are on the waitlist for Ponder AI Fundamentals.</p>')
     + '<p style="margin:0 0 16px">Ponder AI Fundamentals (AIF) is a free, plain-language course in AI risk mitigation. It teaches you to check whether an AI tool does what its maker promises, document your due diligence, and limit your liability when AI goes wrong.</p>'
     + '<p style="margin:0 0 16px">The full course opens all at once, with all five units and the final exam. We will email you the day it opens, and waitlist members get founding-cohort pricing on the paid credentials that follow.</p>'
     + '<p style="margin:0 0 0">Until then, you can try the Unit 1 preview any time:</p>'
@@ -63,7 +79,7 @@ async function sendConfirmation(email, name) {
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: FROM, to: [email], reply_to: REPLY_TO,
-        subject: 'You’re on the Ponder waitlist',
+        subject: guide ? 'You’re on the Ponder waitlist, and here’s your guide' : 'You’re on the Ponder waitlist',
         text, html,
         headers: { 'List-Unsubscribe': '<mailto:' + REPLY_TO + '?subject=unsubscribe>' }
       })
@@ -88,12 +104,14 @@ module.exports = async (req, res) => {
   const quick = b.quick === true; // email-only signup from /ponder/join (consent shown as a notice on that page)
   const email = String(b.email || '').trim().toLowerCase().slice(0, 200);
   const name = String(b.name || '').trim().slice(0, 120) || (quick ? email : '');
-  const industry = INDUSTRIES.includes(b.industry) ? b.industry : null;
+  let industry = INDUSTRIES.includes(b.industry) ? b.industry : null;
   let source = b.source === 'Ponder demo' ? 'Ponder demo' : 'Ponder page';
+  let tag = '';
   if (quick) {
-    const tag = String(b.src || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+    tag = String(b.src || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
     source = 'Ponder quick add' + (tag ? ' - ' + tag : '');
   }
+  const lawGuide = quick && /^law(-|$)/.test(tag);
   if (!name || !EMAIL_RE.test(email) || (!quick && b.consent !== true)) return res.status(400).json({ ok: false, error: 'invalid' });
 
   const properties = {
@@ -104,6 +122,7 @@ module.exports = async (req, res) => {
     'Consent': { checkbox: true },
     'Submitted At': { date: { start: new Date().toISOString() } }
   };
+  if (lawGuide && !industry) industry = 'Law';
   if (industry) properties['Industry'] = { select: { name: industry } };
 
   try {
@@ -114,7 +133,7 @@ module.exports = async (req, res) => {
     });
     if (!r.ok) { console.error('notion_error', r.status, await r.text()); return res.status(502).json({ ok: false, error: 'upstream' }); }
     // Confirmation email is best-effort: a failure here never fails the signup.
-    await sendConfirmation(email, quick ? '' : name);
+    await sendConfirmation(email, quick ? '' : name, { guide: lawGuide });
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error('notion_exception', e && e.message);
