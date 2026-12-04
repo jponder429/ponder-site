@@ -5,7 +5,8 @@ const INDUSTRIES = ['Law','Healthcare','Finance','Technology','K-12 Education','
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 
-const REPLY_TO = process.env.EMAIL_REPLY_TO || 'jponder@thepresentco.com';
+// Replies and unsubscribe requests go to the Ponder inbox. Fixed here so an old EMAIL_REPLY_TO setting can't override it.
+const REPLY_TO = 'hello@thisisponder.com';
 // The on-page confirmation names hello@thepresentco.com, so the sender is fixed here rather than read from EMAIL_FROM.
 const FROM = 'Ponder <hello@thepresentco.com>';
 const ADDRESS = process.env.MAILING_ADDRESS || 'The Present Company, 4610 N Clark St. #1280, Chicago, IL 60640';
